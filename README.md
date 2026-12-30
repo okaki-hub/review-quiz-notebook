@@ -13,11 +13,19 @@
 - わからなかったところを問題ごとにメモ
 - 問題別・カテゴリ別の正答率を表示
 
+## 使い方の例
+
+1. **資格試験の勉強**: 分野ごとにフォルダを作り、問題を解きます。まだ解いていない問題と、正解できた回数が少ない問題から出るので、間違えた問題はくり返し出やすくなります。試験前は「間違えた問題のみ」で復習できます(習得済みになった問題は出ません。条件は[仕様](#仕様)を参照)。
+2. **勉強ノートから問題を作る**: 自分のノートの内容を[JSON の問題](#問題jsonの形式)にします。解いていて分からなかったことはメモに残し、あとで解説や問題を追加します。AI に、ノートやメモから問題の下書きを作らせることもできます(アプリの機能ではありません)。
+3. **すきま時間にスマホで解く**: 家の PC でアプリを起動したままにして、移動中にスマホから解きます([Tailscale](#tailscale-を使う) を使います。PC がスリープすると開けません)。回答履歴は PC に残るので、どの端末から解いても同じ履歴が使われます。
+
 ## セットアップ
 
-Node.js 20.19 以上の 20 系、22.13 以上の 22 系、または 24 以上が必要です。このリポジトリを clone して、そのフォルダで実行します。
+Node.js 20.19 以上の 20 系、22.13 以上の 22 系、または 24 以上が必要です。次の順に実行します。
 
 ```bash
+git clone https://github.com/okaki-hub/review-quiz-notebook.git
+cd review-quiz-notebook
 npm install
 npm run dev     # http://localhost:3000
 ```
@@ -54,31 +62,35 @@ npm run start:tailscale
 
 ### 自宅の Wi-Fi で使う
 
-PC の Wi-Fi のアドレスを指定します。
+Tailscale は不要です。PC の Wi-Fi の IP アドレスを `DEV_HOST` で指定して実行します。
 
 ```bash
 npm run build
-DEV_HOST=<PC の Wi-Fi のアドレス> npm run start:tailscale
+DEV_HOST=<PC の Wi-Fi のアドレス> npm run start:lan
 ```
 
-表示されたアドレス(`http://<PC の Wi-Fi のアドレス>:3000`)をスマホで開きます。このコマンドは、Tailscale がなくても使えます。
+スマホを同じ Wi-Fi につなぎ、`http://<PC の Wi-Fi のアドレス>:3000` を開きます。指定したアドレスだけで待ち受けるので、PC 自身で開くときも同じ URL を使います。
+
+- ポートを変える: `DEV_HOST=<PC の Wi-Fi のアドレス> npm run start:lan -- -p 3100`
+- `DEV_HOST` に指定できるのは、この PC の IP アドレスだけです。指定がないときや、`0.0.0.0`(すべてのアドレス)などを指定したときは、エラーで終了します。
 
 同じ Wi-Fi にいる人は誰でも開けて、通信も暗号化されません。共有 Wi-Fi では使わないでください。
 
 ## コマンド
 
-| コマンド                  | 内容                                                    |
-| ------------------------- | ------------------------------------------------------- |
-| `npm run dev`             | 開発サーバー起動(この PC 専用)                          |
-| `npm run dev:tailscale`   | Tailscale のアドレスだけで待ち受ける開発サーバー起動    |
-| `npm start`               | 本番サーバー起動(この PC 専用、要 build)                |
-| `npm run build`           | 本番ビルド                                              |
-| `npm run start:tailscale` | 本番サーバーを Tailscale のアドレスだけで起動(要 build) |
-| `npm test`                | テスト実行 (Vitest)                                     |
-| `npm run lint`            | ESLint                                                  |
-| `npm run typecheck`       | 型チェック                                              |
-| `npm run format`          | Prettier で整形                                         |
-| `npm run check:quizzes`   | 問題集フォルダの全問題を検証(形式の誤りを探す)          |
+| コマンド                  | 内容                                                     |
+| ------------------------- | -------------------------------------------------------- |
+| `npm run dev`             | 開発サーバー起動(この PC 専用)                           |
+| `npm run dev:tailscale`   | Tailscale のアドレスだけで待ち受ける開発サーバー起動     |
+| `npm start`               | 本番サーバー起動(この PC 専用、要 build)                 |
+| `npm run build`           | 本番ビルド                                               |
+| `npm run start:tailscale` | 本番サーバーを Tailscale のアドレスだけで起動(要 build)  |
+| `npm run start:lan`       | 本番サーバーを `DEV_HOST` のアドレスだけで起動(要 build) |
+| `npm test`                | テスト実行 (Vitest)                                      |
+| `npm run lint`            | ESLint                                                   |
+| `npm run typecheck`       | 型チェック                                               |
+| `npm run format`          | Prettier で整形                                          |
+| `npm run check:quizzes`   | 問題集フォルダの全問題を検証(形式の誤りを探す)           |
 
 ## 問題集フォルダ
 
@@ -148,3 +160,7 @@ quizzes/                    ← 問題集フォルダ(既定。QUIZ_LIBRARY_DIR 
 - 1回の出題は5問 or 10問、カテゴリ絞り込み(階層は自由に追加可能)、「間違えた問題のみ」モードあり
 - 優先度は「出題数 − 間違えた数」の小さい順(未出題が最優先、同点はランダム)
 - 5回以上回答かつ正解率80%超の問題は出題しない(全モード共通)
+
+## ライセンス
+
+[MIT License](LICENSE)

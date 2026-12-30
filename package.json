@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "start:tailscale": "node scripts/dev-tailscale.mjs --start",
+    "start:lan": "node scripts/start-lan.mjs",
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
